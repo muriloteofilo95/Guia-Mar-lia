@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Completo de Marília - SP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Notificação Toast -->
+    <div id="toast" class="fixed bottom-24 lg:bottom-6 right-4 z-[60] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-box" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-slate-700/30">
+            <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0"></i>
+            <span id="toast-text">Ação concluída!</span>
+        </div>
+    </div>
+
+    <!-- Cabeçalho Superior -->
+    <header class="bg-blue-900 dark:bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-blue-800/40 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="bg-amber-400 text-blue-950 p-2 rounded-xl font-extrabold text-xl shadow-sm shrink-0">
+                    M
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Guia de Marília</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                            São Paulo
+                        </span>
+                    </div>
+                    <p class="text-xs text-blue-200 dark:text-slate-400 truncate">Explorar, mapa, roteiros, agenda e dicas</p>
+                </div>
+            </div>
+
+            <!-- Navegação Desktop -->
+            <nav class="hidden lg:flex items-center gap-1 text-xs font-semibold">
+                <button onclick="switchTab('explore')" id="nav-desk-explore" class="px-3 py-2 rounded-xl bg-white/15 text-white transition cursor-pointer">Explorar</button>
+                <button onclick="switchTab('map')" id="nav-desk-map" class="px-3 py-2 rounded-xl text-blue-100 hover:bg-white/10 transition cursor-pointer">Mapa</button>
+                <button onclick="switchTab('itineraries')" id="nav-desk-itineraries" class="px-3 py-2 rounded-xl text-blue-100 hover:bg-white/10 transition cursor-pointer">Roteiros</button>
+                <button onclick="switchTab('events')" id="nav-desk-events" class="px-3 py-2 rounded-xl text-blue-100 hover:bg-white/10 transition cursor-pointer">Agenda</button>
+                <button onclick="switchTab('saved')" id="nav-desk-saved" class="px-3 py-2 rounded-xl text-blue-100 hover:bg-white/10 transition cursor-pointer flex items-center gap-1.5">
+                    <span>Meu Roteiro</span>
+                    <span id="desk-saved-badge" class="bg-amber-400 text-blue-950 px-1.5 py-0.2 rounded-full text-[10px] font-bold">0</span>
+                </button>
+                <button onclick="switchTab('info')" id="nav-desk-info" class="px-3 py-2 rounded-xl text-blue-100 hover:bg-white/10 transition cursor-pointer">Guia de Bolso</button>
+            </nav>
+
+            <!-- Botão Tema Claro/Escuro -->
+            <button onclick="toggleTheme()" title="Alternar tema claro/escuro" class="p-2.5 rounded-xl bg-blue-800/80 dark:bg-slate-800 hover:bg-blue-700 dark:hover:bg-slate-700 text-amber-300 transition shrink-0 cursor-pointer">
+                <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-28 lg:pb-10">
+
+        <!-- ABA 1: EXPLORAR -->
+        <section id="tab-explore" class="space-y-6">
+            <!-- Hero / Banner Principal com fundo dinâmico do clima em tempo real -->
+            <div id="hero-weather-banner" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-blue-800 to-emerald-800 text-white p-6 sm:p-8 shadow-lg transition-all duration-700">
+                <img id="hero-weather-bg-img" alt="Cenário do clima atual em Marília" class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-85 transition-opacity duration-500">
+                <div id="hero-weather-scrim" class="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/50 to-slate-950/35"></div>
+
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm text-amber-300 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                            Capital Nacional do Alimento & Polo Regional
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-2">
+                            Descubra Marília do seu jeito
+                        </h2>
+                        <p class="text-sm sm:text-base text-blue-100 mb-5">
+                            Parques, picos e mirantes, cachoeiras da região, clubes, museus, gastronomia, horários, preços, mapa e roteiros prontos em um só lugar.
+                        </p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="switchTab('map')" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow cursor-pointer">
+                                <i data-lucide="map" class="w-4 h-4"></i>
+                                Abrir Mapa de Marília
+                            </button>
+                            <button onclick="switchTab('itineraries')" class="bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer">
+                                <i data-lucide="route" class="w-4 h-4"></i>
+                                Ver Roteiros Prontos
+                            </button>
+                        </div>
+                    </div>
+
+                    <aside aria-label="Clima em tempo real de Marília" class="flex flex-col justify-between gap-2.5 shrink-0 bg-slate-950/55 backdrop-blur-md border border-white/20 rounded-2xl p-4 w-full md:w-72 text-xs shadow-lg">
+                        <div class="flex items-center justify-between text-blue-100">
+                            <span class="font-semibold flex items-center gap-1.5">
+                                <i id="hero-weather-icon" data-lucide="sun" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                                <span id="hero-weather-title">Clima em Marília</span>
+                            </span>
+                            <span id="hero-weather-temp" class="font-extrabold text-lg text-amber-300">--°C</span>
+                        </div>
+                        <p id="hero-weather-desc" class="text-white/95 font-medium leading-relaxed">
+                            Carregando condições do tempo agora...
+                        </p>
+                        <div id="hero-weather-meta" class="text-[11px] text-blue-100/90">
+                            Sensação --°C • Vento -- km/h
+                        </div>
+                        <div class="pt-2 border-t border-white/15 flex items-center justify-between text-[11px] text-amber-200">
+                            <span>DDD (14)</span>
+                            <span>SP-294 • SP-333</span>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- Barra de Busca -->
+            <div class="relative">
+                <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input
+                    id="search-input"
+                    type="text"
+                    oninput="renderExplore()"
+                    placeholder="Buscar por nome, bairro, cachoeira, pico, clube, horário, preço ou categoria..."
+                    class="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm"
+                >
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Filtros de Categoria -->
+            <div id="category-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- Filtros Rápidos: Clima / Perfil / Período -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-slate-500 dark:text-slate-400 mr-1">Ocasião:</span>
+                    <button onclick="setQuickFilter('all')" id="qf-all" class="px-3 py-1.5 rounded-full font-bold bg-blue-900 text-white dark:bg-amber-400 dark:text-slate-950 transition cursor-pointer">Todos</button>
+                    <button onclick="setQuickFilter('free')" id="qf-free" class="px-3 py-1.5 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Gratuitos</button>
+                    <button onclick="setQuickFilter('sun')" id="qf-sun" class="px-3 py-1.5 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">☀️ Dia de Sol</button>
+                    <button onclick="setQuickFilter('rain')" id="qf-rain" class="px-3 py-1.5 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">🌧️ Dia de Chuva</button>
+                    <button onclick="setQuickFilter('family')" id="qf-family" class="px-3 py-1.5 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">👨‍👩‍👧‍👦 Família</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-slate-500 dark:text-slate-400 mr-1">Período:</span>
+                    <button onclick="setPeriodFilter('all')" id="pf-all" class="px-2.5 py-1 rounded-lg font-bold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-950 transition cursor-pointer">Qualquer hora</button>
+                    <button onclick="setPeriodFilter('morning')" id="pf-morning" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Manhã</button>
+                    <button onclick="setPeriodFilter('afternoon')" id="pf-afternoon" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Tarde</button>
+                    <button onclick="setPeriodFilter('night')" id="pf-night" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Noite</button>
+                </div>
+            </div>
+
+            <!-- Contador de Resultados -->
+            <div class="flex items-center justify-between text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                <span id="results-count">Mostrando locais</span>
+                <span class="hidden sm:inline">Toque em um cartão para ver banner, horários, preço e detalhes</span>
+            </div>
+
+            <!-- Grade de Locais -->
+            <div id="places-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ABA 2: MAPA -->
+        <section id="tab-map" class="hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Google Maps de Marília</h2>
+                            <span id="map-mode-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
+                                Google Maps • Marília - SP
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Explore Marília no Google Maps incorporado, escolha locais da lista e abra rotas diretas no Google Maps ou Waze.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setMapStyle('roadmap')" id="btn-map-roadmap" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-900 text-white transition cursor-pointer">
+                            Mapa
+                        </button>
+                        <button onclick="setMapStyle('satellite')" id="btn-map-satellite" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                            Satélite
+                        </button>
+                        <button onclick="centerMapOnMarilia()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                            Centro de Marília
+                        </button>
+                        <button onclick="locateUserApproximate()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                            Minha posição
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra de Busca / Seleção Rápida no Mapa -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <div class="sm:col-span-2 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            id="map-search-input"
+                            type="text"
+                            oninput="renderMapView()"
+                            placeholder="Buscar local ou endereço em Marília no Google Maps..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        >
+                    </div>
+                    <select id="map-category-select" onchange="renderMapView()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <option value="Todos">Todas as categorias</option>
+                        <option value="Parques & Natureza">Parques & Natureza</option>
+                        <option value="Clubes & Lazer">Clubes & Lazer</option>
+                        <option value="Esporte & Lazer">Esporte & Lazer</option>
+                        <option value="Museus & Cultura">Museus & Cultura</option>
+                        <option value="Lazer & Compras">Lazer & Compras</option>
+                        <option value="Gastronomia">Gastronomia</option>
+                        <option value="Hospedagem">Hospedagem</option>
+                        <option value="Universidades & Serviços">Universidades & Serviços</option>
+                    </select>
+                </div>
+
+                <!-- Faixa de Locais Filtrados para Focar no Google Maps -->
+                <div id="map-places-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                <!-- Referência da Localização Atual do Usuário -->
+                <div id="user-location-reference" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs">
+                    <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 mt-1 sm:mt-0"></span>
+                        <div class="min-w-0">
+                            <span class="font-bold text-slate-800 dark:text-slate-100">Sua localização de referência: </span>
+                            <span id="user-location-label" class="text-slate-600 dark:text-slate-300">Centro de Marília - SP (referência inicial)</span>
+                            <span id="user-location-distance" class="hidden sm:inline font-semibold text-emerald-700 dark:text-emerald-300 ml-1"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="locateUserApproximate()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition cursor-pointer">
+                            Atualizar minha posição
+                        </button>
+                        <button onclick="resetUserReferenceToMarilia()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition cursor-pointer">
+                            Usar Centro
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Área do Google Maps Incorporado -->
+                <div id="map-canvas-box" class="relative w-full h-[430px] sm:h-[490px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                    <iframe
+                        id="google-maps-iframe"
+                        title="Google Maps de Marília - SP"
+                        src="https://maps.google.com/maps?q=-22.2158,-49.9462&z=14&t=m&output=embed"
+                        class="w-full h-full border-0"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                    ></iframe>
+
+                    <div id="map-selected-card" class="hidden bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-96 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-2xl p-4 shadow-xl border border-slate-200 dark:border-slate-700 sm:absolute"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+                    <span class="text-slate-500 dark:text-slate-400">Navegação externa com GPS:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <a id="external-gmaps-link" href="https://www.google.com/maps/search/?api=1&query=Marilia+SP" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            Abrir no Google Maps
+                        </a>
+                        <a id="external-waze-link" href="https://waze.com/ul?q=Marilia%20SP&navigate=yes" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                            Abrir no Waze
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 3: ROTEIROS PRONTOS -->
+        <section id="tab-itineraries" class="hidden space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Roteiros Prontos</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Sugestões organizadas por período e perfil. Com um clique, você adiciona os lugares ao seu roteiro pessoal.
+                </p>
+            </div>
+            <div id="itineraries-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ABA 4: AGENDA E EVENTOS -->
+        <section id="tab-events" class="hidden space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Agenda & Eventos de Marília</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Festas tradicionais, cultura, feiras e datas marcantes da cidade. Confirme sempre as datas oficiais antes de sair.
+                </p>
+            </div>
+            <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ABA 5: MEU ROTEIRO -->
+        <section id="tab-saved" class="hidden space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Meu Roteiro & Lista</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                        Seus lugares salvos, estimativa de gastos, o que você já visitou, anotações e checklist ficam guardados neste navegador.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="copyItineraryText()" class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        Copiar roteiro
+                    </button>
+                    <button onclick="clearFavorites()" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs font-semibold transition cursor-pointer">
+                        Limpar salvos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resumo de Estimativa de Gastos -->
+            <div id="budget-summary-card" class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Estimativa do Roteiro (por pessoa)</span>
+                    <h3 id="budget-range-text" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">R$ 0 a R$ 0</h3>
+                    <p id="budget-detail-text" class="text-xs text-slate-500 dark:text-slate-400">Salve locais para calcular uma faixa aproximada de custos.</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span id="visited-counter-badge" class="px-3 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-200/70 dark:border-emerald-800/50">
+                        0 visitados
+                    </span>
+                </div>
+            </div>
+
+            <!-- Lugares Salvos -->
+            <div class="space-y-4">
+                <h3 class="text-base font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+                    <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+                    Lugares Salvos (<span id="saved-count-label">0</span>)
+                </h3>
+                <div id="saved-places-container"></div>
+            </div>
+
+            <!-- Anotações + Checklist -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i data-lucide="notebook-pen" class="w-4 h-4 text-blue-700 dark:text-blue-400"></i>
+                            Minhas Anotações
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Salvo automaticamente</span>
+                    </div>
+                    <textarea
+                        id="user-notes"
+                        rows="5"
+                        oninput="saveNotes()"
+                        placeholder="Escreva aqui horários de compromissos, nomes de restaurantes, ideias de passeio ou lembretes..."
+                        class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    ></textarea>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+                        Checklist de Viagem / Passeio
+                    </h3>
+                    <div class="flex gap-2">
+                        <input
+                            id="checklist-input"
+                            type="text"
+                            onkeydown="if(event.key==='Enter') addChecklistItem()"
+                            placeholder="Ex: Levar protetor solar, carregador, documento..."
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        >
+                        <button onclick="addChecklistItem()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                            Adicionar
+                        </button>
+                    </div>
+                    <ul id="checklist-items" class="space-y-2 max-h-56 overflow-y-auto pr-1"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 6: GUIA DE BOLSO -->
+        <section id="tab-info" class="hidden space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Guia de Bolso de Marília</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Informações essenciais sobre a cidade, regiões, trilhas/cachoeiras, transporte e telefones úteis.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 flex items-center justify-center">
+                        <i data-lucide="landmark" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-lg">Sobre Marília</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Fundada em 4 de abril de 1929, Marília é um importante polo regional no interior de São Paulo, conhecida como a <strong>Capital Nacional do Alimento</strong>, com forte comércio, indústria alimentícia, relevo com elevações e destaque universitário (UNESP, FAMEMA e UNIMAR) e paleontológico.
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-lg">Regiões e Bairros de Marília</h3>
+                    <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                        <li>• <strong>Centro:</strong> comércio, Praça Maria Izabel, Basílica, Centro Cultural e Mercado Municipal.</li>
+                        <li>• <strong>Cascata e Fragata:</strong> áreas arborizadas, clubes, avenidas largas e opções gastronômicas.</li>
+                        <li>• <strong>Zona Sul / Universitária:</strong> campi universitários, parques tecnológicos e vias de acesso.</li>
+                        <li>• <strong>Elevações e Arredores:</strong> mirantes, áreas verdes, estradas vicinais e cachoeiras da região.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center justify-center">
+                        <i data-lucide="phone-call" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-lg">Emergências & Serviços</h3>
+                    <div class="grid grid-cols-2 gap-2.5 text-sm">
+                        <a href="tel:190" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                            <div class="font-extrabold text-blue-900 dark:text-blue-300 text-base">190</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">Polícia Militar</div>
+                        </a>
+                        <a href="tel:192" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                            <div class="font-extrabold text-rose-600 dark:text-rose-400 text-base">192</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">SAMU</div>
+                        </a>
+                        <a href="tel:193" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                            <div class="font-extrabold text-amber-600 dark:text-amber-400 text-base">193</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">Corpo de Bombeiros</div>
+                        </a>
+                        <a href="tel:199" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                            <div class="font-extrabold text-emerald-700 dark:text-emerald-400 text-base">199</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">Defesa Civil</div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-lg">Segurança em Picos, Trilhas e Cachoeiras</h3>
+                    <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                        <li>• <strong>Clima e horários:</strong> prefira o período da manhã ou fim de tarde; confira abertura em feriados.</li>
+                        <li>• <strong>Picos e cachoeiras:</strong> vá acompanhado, use calçado firme, leve água e evite áreas de correnteza forte ou pós-chuva.</li>
+                        <li>• <strong>Clubes e parques:</strong> verifique regras de acesso, carteirinha/credencial ou taxas de entrada antecipadamente.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Navegação Inferior Mobile / Tablet -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 z-30">
+        <div class="grid grid-cols-6 text-[10px] font-semibold">
+            <button onclick="switchTab('explore')" id="nav-mob-explore" class="py-2.5 flex flex-col items-center gap-1 text-blue-900 dark:text-blue-400 cursor-pointer">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+                <span>Explorar</span>
+            </button>
+            <button onclick="switchTab('map')" id="nav-mob-map" class="py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 cursor-pointer">
+                <i data-lucide="map" class="w-4 h-4"></i>
+                <span>Mapa</span>
+            </button>
+            <button onclick="switchTab('itineraries')" id="nav-mob-itineraries" class="py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 cursor-pointer">
+                <i data-lucide="route" class="w-4 h-4"></i>
+                <span>Roteiros</span>
+            </button>
+            <button onclick="switchTab('events')" id="nav-mob-events" class="py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 cursor-pointer">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                <span>Agenda</span>
+            </button>
+            <button onclick="switchTab('saved')" id="nav-mob-saved" class="py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 relative cursor-pointer">
+                <i data-lucide="heart" class="w-4 h-4"></i>
+                <span>Salvos</span>
+                <span id="mob-saved-badge" class="hidden absolute top-1 right-2.5 bg-amber-400 text-blue-950 px-1 rounded-full text-[9px] font-extrabold">0</span>
+            </button>
+            <button onclick="switchTab('info')" id="nav-mob-info" class="py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 cursor-pointer">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                <span>Guia</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Modal de Detalhes do Local -->
+    <div id="place-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+        <div id="place-modal-content" class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800"></div>
+    </div>
+
+    <script>
+        const places = [
+            {
+                id: 'bosque-municipal',
+                name: 'Bosque Municipal Rangel Pietraroia',
+                category: 'Parques & Natureza',
+                emoji: '🌳',
+                infoUrl: 'https://www.google.com/search?q=Bosque+Municipal+Rangel+Pietraroia+Marilia+SP',
+                neighborhood: 'Jd. Maria Izabel / Zona Leste',
+                address: 'Av. Brigadeiro Eduardo Gomes, 1001 – Jd. Maria Izabel, Marília, SP',
+                hours: 'Todos os dias, das 6h às 18h (confirme antes de ir)',
+                priceLevel: 'Gratuito (R$ 0)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2128, -49.9412],
+                description: 'Área de preservação com Mata Atlântica, trilhas arborizadas e contato com a natureza dentro da cidade.',
+                tip: 'Leve repelente e vá nas primeiras horas da manhã ou no fim da tarde.'
+            },
+            {
+                id: 'pico-mirante-marilia',
+                name: 'Pico / Mirante das Elevações de Marília',
+                category: 'Parques & Natureza',
+                emoji: '⛰️',
+                infoUrl: 'https://www.google.com/search?q=mirante+elevacoes+Marilia+SP',
+                neighborhood: 'Zona Alta / Regiões Elevadas',
+                address: 'Pontos elevados e mirantes de Marília – SP (verifique acesso local)',
+                hours: 'Acesso diurno recomendado: 6h às 18h (em áreas abertas/particulares, confirme previamente)',
+                priceLevel: 'Gratuito em áreas públicas (propriedades/acessos privados podem cobrar taxa)',
+                minCost: 0,
+                maxCost: 25,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-22.2040, -49.9365],
+                description: 'Por causa do relevo acidentado e das elevações da região, Marília oferece pontos altos com vista panorâmica do horizonte e do pôr do sol.',
+                tip: 'Vá de tênis, leve água e evite trilhas ou encostas íngremes logo após chuvas.'
+            },
+            {
+                id: 'cachoeiras-regiao-marilia',
+                name: 'Cachoeiras e Quedas d’Água da Região de Marília',
+                category: 'Parques & Natureza',
+                emoji: '🌊',
+                infoUrl: 'https://www.google.com/search?q=cachoeiras+Marilia+SP',
+                neighborhood: 'Zona Rural / Arredores de Marília',
+                address: 'Estradas rurais e áreas naturais nos arredores de Marília – SP',
+                hours: 'Acesso diurno: geralmente das 7h às 17h (confirme abertura e permissão com responsáveis)',
+                priceLevel: 'A partir de R$ 0 (áreas abertas) ou R$ 15 a R$ 40 em espaços/chácaras com estrutura',
+                minCost: 0,
+                maxCost: 40,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun'],
+                coords: [-22.2380, -49.9220],
+                description: 'Quedas d’água e cursos d’água em meio à vegetação nos arredores de Marília, ideais para refrescar em dias quentes e apreciar a natureza.',
+                tip: 'Nunca entre na água sozinho, cuidado com pedras escorregadias e leve seu lixo de volta.'
+            },
+            {
+                id: 'parque-cascata-represa',
+                name: 'Parque Ecológico e Represa da Cascata',
+                category: 'Parques & Natureza',
+                emoji: '🏞️',
+                infoUrl: 'https://www.google.com/search?q=Parque+Cascata+Marilia+SP',
+                neighborhood: 'Cascata / Av. das Esmeraldas',
+                address: 'Região da Represa da Cascata / Av. das Esmeraldas – Marília, SP',
+                hours: 'Acesso diurno recomendado: 6h às 18h (confirme condições de visitação e áreas liberadas)',
+                priceLevel: 'Gratuito (R$ 0)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2105, -49.9355],
+                description: 'Área de represa, mata e paisagem natural na região da Cascata, com clima agradável e cenário marcante para caminhada e contemplação.',
+                tip: 'Ótimo para caminhar ao ar livre nas manhãs ou fins de tarde com água e protetor solar.'
+            },
+            {
+                id: 'parque-do-povo',
+                name: 'Parque do Povo e Áreas Urbanas de Lazer',
+                category: 'Parques & Natureza',
+                emoji: '🏃',
+                infoUrl: 'https://www.google.com/search?q=Parque+do+Povo+Marilia+SP',
+                neighborhood: 'Bairros de Marília',
+                address: 'Áreas verdes e praças de lazer – Marília, SP',
+                hours: 'Todos os dias, geralmente das 6h às 21h (áreas abertas podem ter acesso livre)',
+                priceLevel: 'Gratuito (R$ 0)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2215, -49.9510],
+                description: 'Espaços abertos de convivência urbana voltados a caminhadas, corridas leves, recreação ao ar livre e encontro da vizinhança.',
+                tip: 'Leve tênis adequado e garrafa de água para treinos e caminhadas.'
+            },
+            {
+                id: 'zoe-park-marilia',
+                name: 'Zoe Park (Parque de Trampolins e Diversão)',
+                category: 'Parques & Natureza',
+                emoji: '🤸',
+                infoUrl: 'https://www.zoeparkmarilia.com.br/',
+                neighborhood: 'Núcleo Hab. Castelo Branco',
+                address: 'Av. República, 4111 – Núcleo Hab. Castelo Branco, Marília, SP',
+                hours: 'Terça a sexta, das 17h às 23h; sábados, domingos e feriados, das 14h às 23h',
+                priceLevel: 'A partir de R$ 40 a R$ 90 por sessão/pacote (confirme valores e meias)',
+                minCost: 40,
+                maxCost: 90,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2048, -49.9610],
+                description: 'Parque indoor de lazer e entretenimento com trampolins, atrações recreativas e lanchonete para crianças, jovens e famílias.',
+                tip: 'Verifique regras de idade, peso e uso de meias antiderrapantes antes de ir.'
+            },
+            {
+                id: 'yara-clube-marilia',
+                name: 'Yara Clube de Marília',
+                category: 'Clubes & Lazer',
+                emoji: '🏊',
+                infoUrl: 'https://yaraclube.com.br/',
+                neighborhood: 'Cascata',
+                address: 'Av. Vicente Ferreira, 1096 – Cascata, Marília, SP',
+                hours: 'Secretaria/atendimento: seg. a sex. 9h às 19h e sáb. 9h às 16h; lazer e esportes conforme programação do clube',
+                priceLevel: 'Associados / Títulos e planos do clube • Convites/eventos conforme regra vigente',
+                minCost: 0,
+                maxCost: 80,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2122, -49.9378],
+                description: 'Um dos clubes socioesportivos mais tradicionais de Marília, com parque aquático, piscinas, quadras, campos, academia, sauna e área externa Yara Park.',
+                tip: 'Consulte a secretaria para regras de associados, convidados, exames médicos e aulas.'
+            },
+            {
+                id: 'sesi-marilia',
+                name: 'CAT SESI Marília',
+                category: 'Clubes & Lazer',
+                emoji: '🏅',
+                infoUrl: 'https://marilia.sesisp.org.br/',
+                neighborhood: 'Vila Coimbra / Zona Leste',
+                address: 'Av. João Ramalho, 1306 – Vila Coimbra, Marília, SP',
+                hours: 'Conforme grade de atividades, academia, piscinas e atendimento da unidade (confirme no site)',
+                priceLevel: 'Planos/carteirinha SESI e valores para público geral conforme atividade',
+                minCost: 0,
+                maxCost: 50,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'rain', 'family'],
+                coords: [-22.2175, -49.9325],
+                description: 'Centro de atividades com estrutura esportiva, piscinas, academia, quadras, espaços de convivência, cultura e lazer para famílias e trabalhadores.',
+                tip: 'Confira os horários de funcionamento das piscinas, academia e inscrições de férias/cursos.'
+            },
+            {
+                id: 'sesc-marilia',
+                name: 'SESC Marília (Unidade / Projetos e Programação)',
+                category: 'Clubes & Lazer',
+                emoji: '🎭',
+                infoUrl: 'https://www.sescsp.org.br/',
+                neighborhood: 'Marília – SP',
+                address: 'Marília – SP (acompanhe unidade, espaços e programação oficial do SESC)',
+                hours: 'Conforme programação e funcionamento da unidade/espaços do SESC',
+                priceLevel: 'Credencial SESC e ingressos/atividades acessíveis ou gratuitos conforme evento',
+                minCost: 0,
+                maxCost: 40,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2140, -49.9470],
+                description: 'Referência em cultura, esporte, lazer, saúde e educação com oficinas, shows, teatro, vivências esportivas e programação aberta ao público.',
+                tip: 'Acompanhe a programação mensal para garantir vagas em oficinas, esportes e apresentações.'
+            },
+            {
+                id: 'marilia-country-clube',
+                name: 'Marília Country Clube',
+                category: 'Clubes & Lazer',
+                emoji: '⛳',
+                infoUrl: 'https://www.countrymarilia.com.br/',
+                neighborhood: 'Rodovia / Sede Campestre',
+                address: 'Rodovia Marília–Porto Ferrão, Km 318,5 – Marília, SP',
+                hours: 'Conforme funcionamento da sede campestre, parque aquático e secretaria',
+                priceLevel: 'Associados e planos do clube • Regras específicas para convidados/eventos',
+                minCost: 0,
+                maxCost: 80,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2440, -49.9320],
+                description: 'Clube com ampla área campestre, trilhas e pistas de caminhada, lago, parque aquático, campos, quadras, quiosques e espaços para lazer em família.',
+                tip: 'Leve documento e verifique antecipadamente as normas de acesso e exame para piscina.'
+            },
+            {
+                id: 'clubes-recreativos-esportivos',
+                name: 'Outros Clubes Recreativos, Sociais e Esportivos',
+                category: 'Clubes & Lazer',
+                emoji: '🎾',
+                infoUrl: 'https://www.google.com/search?q=clubes+esportivos+recreativos+Marilia+SP',
+                neighborhood: 'Diversos bairros',
+                address: 'Bairros e vias de Marília – SP',
+                hours: 'Varia por clube (geralmente manhã à noite nos dias de funcionamento)',
+                priceLevel: 'Mensalidades, day-use ou taxas de evento conforme cada clube',
+                minCost: 0,
+                maxCost: 70,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2205, -49.9485],
+                description: 'Clubes de bairro, associações esportivas, espaços de tênis, futebol society, beach tennis e recreação espalhados pela cidade.',
+                tip: 'Confirme se o espaço exige mensalidade, locação avulsa de quadra ou convite.'
+            },
+            {
+                id: 'museu-paleontologia',
+                name: 'Museu de Paleontologia de Marília',
+                category: 'Museus & Cultura',
+                emoji: '🦕',
+                infoUrl: 'https://www.google.com/search?q=Museu+de+Paleontologia+de+Marilia+SP',
+                neighborhood: 'Centro (Centro Cultural)',
+                address: 'Av. Sampaio Vidal, 245 – Centro, Marília, SP',
+                hours: 'Terça a sexta, das 9h às 17h; sábados, das 13h às 17h (confirme agenda)',
+                priceLevel: 'Gratuito (R$ 0)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2165, -49.9442],
+                description: 'Reúne fósseis e réplicas importantes da região, como titanossauros e fauna pré-histórica.',
+                tip: 'Ótimo passeio educativo para famílias, estudantes e curiosos por dinossauros.'
+            },
+            {
+                id: 'praca-maria-izabel',
+                name: 'Praça Maria Izabel',
+                category: 'Parques & Natureza',
+                emoji: '⛲',
+                infoUrl: 'https://www.google.com/search?q=Praca+Maria+Izabel+Marilia+SP',
+                neighborhood: 'Centro',
+                address: 'Praça Maria Izabel – Centro, Marília, SP',
+                hours: 'Aberto todos os dias, 24h (movimento maior das 7h às 22h)',
+                priceLevel: 'Gratuito (R$ 0)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2158, -49.9462],
+                description: 'Praça central tradicional e ponto de referência para passeios e eventos culturais na área central.',
+                tip: 'Excelente ponto de partida para caminhar pelo comércio e espaços culturais do centro.'
+            },
+            {
+                id: 'basilica-sao-bento',
+                name: 'Basílica de São Bento',
+                category: 'Museus & Cultura',
+                emoji: '⛪',
+                infoUrl: 'https://www.google.com/search?q=Basilica+de+Sao+Bento+Marilia+SP',
+                neighborhood: 'Centro',
+                address: 'Rua Nove de Julho, 901 – Centro, Marília, SP',
+                hours: 'Diariamente (manhã e noite; consulte horários de missas e visitação)',
+                priceLevel: 'Gratuito (R$ 0)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2194, -49.9478],
+                description: 'Um dos marcos históricos e arquitetônicos mais conhecidos da região central de Marília.',
+                tip: 'Vale observar os detalhes arquitetônicos e a tranquilidade do entorno.'
+            },
+            {
+                id: 'estadio-abreuzao',
+                name: 'Estádio Bento de Abreu Sampaio Vidal (Abreuzão)',
+                category: 'Esporte & Lazer',
+                emoji: '⚽',
+                infoUrl: 'https://www.google.com/search?q=Estadio+Bento+de+Abreu+Sampaio+Vidal+Abreuzao+Marilia+SP',
+                neighborhood: 'Jardim Tangará',
+                address: 'Av. Vicente Ferreira, 152 – Jd. Tangará, Marília, SP',
+                hours: 'Geralmente das 8h às 18h (acesso interno em dias de jogos, treinos ou eventos)',
+                priceLevel: 'Entrada externa gratuita • Ingressos em dias de jogo variam conforme a partida',
+                minCost: 0,
+                maxCost: 60,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['sun', 'family'],
+                coords: [-22.2192, -49.9399],
+                description: 'Principal estádio de futebol de Marília e casa do Marília Atlético Clube (MAC), inaugurado em 1967.',
+                tip: 'Em dias de jogo do MAC, chegue com antecedência para evitar trânsito e filas na bilheteria.'
+            },
+            {
+                id: 'esplanada-shopping',
+                name: 'Marília Shopping',
+                category: 'Lazer & Compras',
+                emoji: '🛍️',
+                infoUrl: 'https://www.google.com/search?q=Marilia+Shopping+Marilia+SP',
+                neighborhood: 'Jardim Maria Martha / Zona Norte',
+                address: 'Rua dos Tucanos, 500 – Jd. Maria Martha, Marília, SP',
+                hours: 'Segunda a sábado, das 10h às 22h; domingos e feriados das 12h às 20h (praça até 22h)',
+                priceLevel: 'Entrada gratuita • Lojas e alimentação a partir de R$ 25',
+                minCost: 0,
+                maxCost: 90,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2015, -49.9480],
+                description: 'Centro de compras e lazer com lojas, cinema, praça de alimentação e ambiente climatizado.',
+                tip: 'Ótima opção para dias muito quentes ou chuvosos, além de cinema e refeições.'
+            },
+            {
+                id: 'chaplin-restaurante',
+                name: 'Chaplin Restaurante e Pizzaria',
+                category: 'Gastronomia',
+                emoji: '🍕',
+                infoUrl: 'https://www.google.com/search?q=Chaplin+Restaurante+Pizzaria+Marilia+SP',
+                neighborhood: 'Região Central / Av. República',
+                address: 'Av. República, 129 – Marília, SP',
+                hours: 'Terça a domingo, no período noturno (confirme horário de abertura e música ao vivo)',
+                priceLevel: 'R$ 55 a R$ 130 por pessoa',
+                minCost: 55,
+                maxCost: 130,
+                periods: ['night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2148, -49.9428],
+                description: 'Um dos espaços gastronômicos mais tradicionais de Marília, conhecido por pizzas, pratos variados e ambiente descontraído.',
+                tip: 'Ótima escolha para encontro com amigos ou família à noite.'
+            },
+            {
+                id: 'churrascaria-kieza',
+                name: 'Churrascaria Kieza',
+                category: 'Gastronomia',
+                emoji: '🥩',
+                infoUrl: 'https://www.google.com/search?q=Churrascaria+Kieza+Marilia+SP',
+                neighborhood: 'Fragata',
+                address: 'Av. Tiradentes, 1480 – Fragata, Marília, SP',
+                hours: 'Almoço e jantar conforme dia da semana (confirme horário vigente)',
+                priceLevel: 'R$ 65 a R$ 145 por pessoa',
+                minCost: 65,
+                maxCost: 145,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2098, -49.9515],
+                description: 'Churrascaria tradicional da cidade com cortes de carnes, buffet e opções variadas para refeições em grupo.',
+                tip: 'Ideal para almoços em família ou comemorações.'
+            },
+            {
+                id: 'restaurante-do-italiano',
+                name: 'Restaurante do Italiano',
+                category: 'Gastronomia',
+                emoji: '🍝',
+                infoUrl: 'https://www.google.com/search?q=Restaurante+do+Italiano+Marilia+SP',
+                neighborhood: 'Centro / Av. Santo Antônio',
+                address: 'Av. Santo Antônio, 260 – Centro, Marília, SP',
+                hours: 'Jantares diariamente (geralmente das 18h30 às 23h) e almoço aos domingos (confirme)',
+                priceLevel: 'R$ 50 a R$ 115 por pessoa',
+                minCost: 50,
+                maxCost: 115,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2172, -49.9452],
+                description: 'Restaurante voltado à culinária italiana com massas, molhos e pratos clássicos.',
+                tip: 'Vale conferir as massas da casa e reservar se for em grupo nos fins de semana.'
+            },
+            {
+                id: 'bella-cucina-marilia',
+                name: 'Bella Cucina',
+                category: 'Gastronomia',
+                emoji: '🍽️',
+                infoUrl: 'https://www.google.com/search?q=Bella+Cucina+Marilia+SP',
+                neighborhood: 'Centro / Av. Santo Antônio',
+                address: 'Av. Santo Antônio, 219 – Centro, Marília, SP',
+                hours: 'Terça a domingo, para almoço e jantar (confirme horários)',
+                priceLevel: 'R$ 45 a R$ 105 por pessoa',
+                minCost: 45,
+                maxCost: 105,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2169, -49.9456],
+                description: 'Casa com opções de massas, pratos à la carte e refeições executivas durante a semana.',
+                tip: 'Boa alternativa tanto para o almoço do dia a dia quanto para jantar.'
+            },
+            {
+                id: 'cupim-restaurante',
+                name: 'Cupim Restaurante',
+                category: 'Gastronomia',
+                emoji: '🍖',
+                infoUrl: 'https://www.google.com/search?q=Cupim+Restaurante+Marilia+SP',
+                neighborhood: 'Boa Vista',
+                address: 'Av. Presidente Roosevelt, 4 – Boa Vista, Marília, SP',
+                hours: 'Segunda a domingo, a partir das 10h (confirme encerramento)',
+                priceLevel: 'R$ 45 a R$ 110 por pessoa',
+                minCost: 45,
+                maxCost: 110,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2178, -49.9472],
+                description: 'Restaurante de cozinha brasileira com destaque para grelhados, carnes assadas e acompanhamentos caprichados.',
+                tip: 'Ótima opção para almoços reforçados em dias de passeio pela cidade.'
+            },
+            {
+                id: 'agua-doce-marilia',
+                name: 'Água Doce – Cachaçaria e Restaurante',
+                category: 'Gastronomia',
+                emoji: '🍲',
+                infoUrl: 'https://www.google.com/search?q=Agua+Doce+Marilia+SP',
+                neighborhood: 'Jardim Tangará',
+                address: 'Av. das Esmeraldas – Jardim Tangará, Marília, SP',
+                hours: 'Terça a domingo, no fim da tarde e noite (confirme horário)',
+                priceLevel: 'R$ 50 a R$ 120 por pessoa',
+                minCost: 50,
+                maxCost: 120,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2189, -49.9385],
+                description: 'Conhecido por pratos da culinária brasileira, escondidinhos, porções, petiscos e carta de cachaças e drinks.',
+                tip: 'Bom para ir em família ou turma de amigos no fim do dia.'
+            },
+            {
+                id: 'bento-sushi-marilia',
+                name: 'Bentô Sushi',
+                category: 'Gastronomia',
+                emoji: '🍣',
+                infoUrl: 'https://www.google.com/search?q=Bento+Sushi+Marilia+SP',
+                neighborhood: 'Centro / Av. Santo Antônio',
+                address: 'Av. Santo Antônio, 518 – Centro, Marília, SP',
+                hours: 'Noite (geralmente a partir das 18h30; confirme dias de funcionamento)',
+                priceLevel: 'R$ 60 a R$ 140 por pessoa',
+                minCost: 60,
+                maxCost: 140,
+                periods: ['night'],
+                weatherSuitability: ['rain'],
+                coords: [-22.2182, -49.9444],
+                description: 'Restaurante de culinária japonesa com sushis, combinados, pratos quentes e opções de delivery.',
+                tip: 'Consulte o cardápio da noite ou opções de combinados antes de pedir.'
+            },
+            {
+                id: 'pastelaria-hirata',
+                name: 'Pastelaria Hirata (Mercado Municipal)',
+                category: 'Gastronomia',
+                emoji: '🥟',
+                infoUrl: 'https://www.google.com/search?q=Pastelaria+Hirata+Mercado+Municipal+Marilia+SP',
+                neighborhood: 'Centro',
+                address: 'Mercado Municipal – Centro, Marília, SP',
+                hours: 'Manhã e tarde (conforme funcionamento do Mercado Municipal)',
+                priceLevel: 'R$ 15 a R$ 40 por pessoa',
+                minCost: 15,
+                maxCost: 40,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2162, -49.9469],
+                description: 'Clássico popular de Marília dentro do Mercado Municipal, famoso pelos pastéis feitos na hora e salgados tradicionais.',
+                tip: 'Ótima parada rápida para um lanche tradicional no centro.'
+            },
+            {
+                id: 'cristal-comida-caseira',
+                name: 'Cristal Comida Caseira',
+                category: 'Gastronomia',
+                emoji: '🥗',
+                infoUrl: 'https://www.google.com/search?q=Cristal+Comida+Caseira+Marilia+SP',
+                neighborhood: 'Centro',
+                address: 'Rua Coronel Galdino de Almeida, 196 – Centro, Marília, SP',
+                hours: 'Horário comercial / almoço (confirme funcionamento diário)',
+                priceLevel: 'R$ 25 a R$ 55 por pessoa',
+                minCost: 25,
+                maxCost: 55,
+                periods: ['afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-22.2152, -49.9455],
+                description: 'Opção prática de comida caseira e refeições do dia a dia na região central.',
+                tip: 'Ideal para almoçar rápido no meio de compromissos pelo centro.'
+            },
+            {
+                id: 'gastronomia-japonesa',
+                name: 'Outros Restaurantes de Culinária Japonesa',
+                category: 'Gastronomia',
+                emoji: '🍱',
+                infoUrl: 'https://www.google.com/search?q=restaurante+japones+Marilia+SP',
+                neighborhood: 'Centro e Avenidas Principais',
+                address: 'Região Central e Avenidas – Marília, SP',
+                hours: 'Terça a domingo: almoço das 11h30 às 14h30 e jantar das 18h30 às 23h (varia por casa)',
+                priceLevel: 'R$ 55 a R$ 130 por pessoa (à la carte ou rodízio)',
+                minCost: 55,
+                maxCost: 130,
+                periods: ['afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2185, -49.9435],
+                description: 'Marília conta com forte tradição nipônica e opções variadas de sushis, temakis, lámens e pratos quentes.',
+                tip: 'Em fins de semana à noite, chegar um pouco mais cedo ajuda a evitar espera.'
+            },
+            {
+                id: 'cafes-padarias',
+                name: 'Cafés, Padarias e Lanches da Cidade',
+                category: 'Gastronomia',
+                emoji: '☕',
+                infoUrl: 'https://www.google.com/search?q=cafes+e+padarias+Marilia+SP',
+                neighborhood: 'Vários bairros',
+                address: 'Avenidas e Bairros de Marília – SP',
+                hours: 'Todos os dias, geralmente das 6h às 21h ou 22h',
+                priceLevel: 'R$ 12 a R$ 40 por pessoa',
+                minCost: 12,
+                maxCost: 40,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain', 'family'],
+                coords: [-22.2235, -49.9390],
+                description: 'Padarias completas, cafeterias e lanchonetes práticas para café da manhã, brunch ou lanche da tarde.',
+                tip: 'Perfeito para começar o dia antes de pegar estrada ou iniciar seu roteiro.'
+            },
+            {
+                id: 'hotel-centro-regiao',
+                name: 'Hotéis em Marília',
+                category: 'Hospedagem',
+                emoji: '🏨',
+                infoUrl: 'https://www.google.com/search?q=hoteis+em+Marilia+SP',
+                neighborhood: 'Centro e Principais Vias',
+                address: 'Centro e Acessos Principais – Marília, SP',
+                hours: 'Recepção 24h (check-in a partir das 14h e check-out até 12h em geral)',
+                priceLevel: 'Diárias a partir de R$ 140 a R$ 320 (varia por categoria e data)',
+                minCost: 140,
+                maxCost: 320,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-22.2142, -49.9488],
+                description: 'Opções de hospedagem para viagens a trabalho, compromissos médicos, provas ou passeios pela cidade.',
+                tip: 'Garanta reserva antecipada em datas de eventos, vestibulares ou feriados.'
+            },
+            {
+                id: 'parque-tecnologico-marilia',
+                name: 'Parque Tecnológico de Marília e Espaços Inovadores',
+                category: 'Universidades & Serviços',
+                emoji: '🚀',
+                infoUrl: 'https://www.google.com/search?q=Parque+Tecnologico+de+Marilia+SP',
+                neighborhood: 'Polo Universitário / Zona Sul',
+                address: 'Região Sul / Polo Universitário – Marília, SP',
+                hours: 'Segunda a sexta, em horário comercial (eventos e visitas mediante programação)',
+                priceLevel: 'Gratuito / Conforme evento ou atividade institucional',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-22.2310, -49.9525],
+                description: 'Ambiente voltado a inovação, tecnologia, empreendedorismo, pesquisa e integração entre universidades, empresas e comunidade.',
+                tip: 'Confira a agenda de palestras, feiras de inovação e visitas abertas.'
+            },
+            {
+                id: 'unesp-marilia',
+                name: 'UNESP – Campus de Marília',
+                category: 'Universidades & Serviços',
+                emoji: '🎓',
+                infoUrl: 'https://www.marilia.unesp.br',
+                neighborhood: 'Campus Universitário',
+                address: 'Av. Hygino Muzzy Filho, 737 – Marília, SP',
+                hours: 'Segunda a sexta, das 7h30 às 22h (eventos e biblioteca conforme calendário)',
+                priceLevel: 'Gratuito / Público (eventos específicos podem ter inscrição ou taxa)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon', 'night'],
+                weatherSuitability: ['rain'],
+                coords: [-22.2268, -49.9562],
+                description: 'Campus universitário com biblioteca, eventos culturais e acadêmicos e importante presença na cidade.',
+                tip: 'Se for a eventos ou palestras, verifique previamente o acesso e o estacionamento.'
+            },
+            {
+                id: 'famema-marilia',
+                name: 'FAMEMA – Faculdade de Medicina de Marília',
+                category: 'Universidades & Serviços',
+                emoji: '🩺',
+                infoUrl: 'https://www.famema.br',
+                neighborhood: 'Fragata / Centro',
+                address: 'Av. Monte Carmelo, 800 – Fragata, Marília, SP',
+                hours: 'Segunda a sexta, das 7h às 19h (atendimento hospitalar/ambulatorial conforme setor)',
+                priceLevel: 'Instituição pública / SUS (conforme serviço ou evento)',
+                minCost: 0,
+                maxCost: 0,
+                periods: ['morning', 'afternoon'],
+                weatherSuitability: ['rain'],
+                coords: [-22.2085, -49.9540],
+                description: 'Referência na formação em saúde e no atendimento hospitalar e ambulatorial da região.',
+                tip: 'Leve documento com foto e confirme antes o setor ou ambulatório de atendimento.'
+            }
+        ];
+
+        const itineraries = [
+            {
+                id: 'um-dia',
+                title: '1 Dia Essencial em Marília',
+                badge: 'Manhã, Tarde e Noite',
+                duration: '6 a 8 horas',
+                description: 'Ideal para quem tem um dia e quer unir áreas verdes, fósseis, centro histórico e boa gastronomia.',
+                placeIds: ['bosque-municipal', 'museu-paleontologia', 'praca-maria-izabel', 'gastronomia-japonesa']
+            },
+            {
+                id: 'natureza-picos-cachoeiras',
+                title: 'Rota Picos, Mirantes e Cachoeiras',
+                badge: 'Natureza e elevações',
+                duration: '5 a 8 horas (dia)',
+                description: 'Para curtir as elevações de Marília, pontos de vista panorâmica, cachoeiras e contato com a natureza.',
+                placeIds: ['pico-mirante-marilia', 'cachoeiras-regiao-marilia', 'bosque-municipal', 'cafes-padarias']
+            },
+            {
+                id: 'clubes-e-lazer',
+                title: 'Dia de Clube, Esporte e Lazer',
+                badge: 'Clubes e recreação',
+                duration: '4 a 8 horas',
+                description: 'Combina estrutura de clubes, atividades esportivas, parques e passeio para a família.',
+                placeIds: ['yara-clube-marilia', 'sesi-marilia', 'marilia-country-clube', 'zoe-park-marilia']
+            },
+            {
+                id: 'cultura-centro',
+                title: 'Rota Cultural e Centro',
+                badge: 'História e arte',
+                duration: '3 a 5 horas',
+                description: 'Passeio focado em memória, patrimônio, pastel tradicional e espaços centrais da cidade.',
+                placeIds: ['museu-paleontologia', 'basilica-sao-bento', 'praca-maria-izabel', 'pastelaria-hirata']
+            }
+        ];
+
+        const eventsData = [
+            {
+                title: 'Aniversário de Marília (4 de Abril)',
+                period: 'Abril',
+                location: 'Praças e espaços públicos da cidade',
+                info: 'Celebração da fundação da cidade com atos cívicos, apresentações culturais e atividades comunitárias.',
+                link: 'https://www.google.com/search?q=aniversario+de+Marilia+SP+programacao'
+            },
+            {
+                title: 'Japan Fest Marília',
+                period: 'Segundo semestre (consulte edição)',
+                location: 'Espaço de eventos de Marília',
+                info: 'Festa tradicional da cultura nipônica com gastronomia japonesa, apresentações artísticas, música e exposições.',
+                link: 'https://www.google.com/search?q=Japan+Fest+Marilia+SP'
+            },
+            {
+                title: 'Mostras Culturais, Teatro e Exposições',
+                period: 'Ao longo do ano',
+                location: 'Centro Cultural, SESC e espaços culturais',
+                info: 'Peças teatrais, exposições de arte, paleontologia e oficinas abertas ao público conforme calendário.',
+                link: 'https://www.google.com/search?q=agenda+cultural+Marilia+SP'
+            },
+            {
+                title: 'Feiras Livres e Noturnas',
+                period: 'Semanalmente',
+                location: 'Bairros e pontos de feira de Marília',
+                info: 'Ótimas para provar comidas de rua, comprar frutas e verduras frescas e sentir o clima do dia a dia local.',
+                link: 'https://www.google.com/search?q=feiras+livres+noturnas+Marilia+SP'
+            }
+        ];
+
+        const categories = [
+            'Todos',
+            'Parques & Natureza',
+            'Clubes & Lazer',
+            'Esporte & Lazer',
+            'Museus & Cultura',
+            'Lazer & Compras',
+            'Gastronomia',
+            'Hospedagem',
+            'Universidades & Serviços'
+        ];
+
+        let state = {
+            activeTab: 'explore',
+            selectedCategory: 'Todos',
+            quickFilter: 'all',
+            periodFilter: 'all',
+            favorites: JSON.parse(localStorage.getItem('marilia_favs') || '[]'),
+            visited: JSON.parse(localStorage.getItem('marilia_visited') || '[]'),
+            ratings: JSON.parse(localStorage.getItem('marilia_ratings') || '{}'),
+            notes: localStorage.getItem('marilia_notes') || '',
+            checklist: JSON.parse(localStorage.getItem('marilia_checklist') || 'null') || [
+                { id: 1, text: 'Levar garrafa de água e protetor solar', done: false },
+                { id: 2, text: 'Usar calçado confortável para caminhar ou fazer trilha', done: false },
+                { id: 3, text: 'Confirmar horários de abertura antes de sair', done: false }
+            ],
+            darkMode: localStorage.getItem('marilia_dark') === 'true',
+            mapStyle: 'roadmap',
+            selectedMapPlaceId: 'bosque-municipal',
+            userLocation: {
+                lat: -22.2158,
+                lng: -49.9462,
+                label: 'Centro de Marília - SP (referência inicial)',
+                isReal: false
+            }
+        };
+
+        function persistState() {
+            localStorage.setItem('marilia_favs', JSON.stringify(state.favorites));
+            localStorage.setItem('marilia_visited', JSON.stringify(state.visited));
+            localStorage.setItem('marilia_ratings', JSON.stringify(state.ratings));
+            localStorage.setItem('marilia_notes', state.notes);
+            localStorage.setItem('marilia_checklist', JSON.stringify(state.checklist));
+            localStorage.setItem('marilia_dark', String(state.darkMode));
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const toastIcon = document.getElementById('toast-icon');
+            toastText.textContent = message;
+            toastIcon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (state.darkMode) {
+                html.classList.add('dark');
+                if (icon) icon.setAttribute('data-lucide', 'sun');
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+            updateMapTerrain();
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            persistState();
+            applyTheme();
+            showToast(state.darkMode ? 'Modo escuro ativado' : 'Modo claro ativado');
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const tabs = ['explore', 'map', 'itineraries', 'events', 'saved', 'info'];
+
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+
+                const deskBtn = document.getElementById(`nav-desk-${t}`);
+                if (deskBtn) {
+                    if (t === tabName) {
+                        deskBtn.className = 'px-3 py-2 rounded-xl bg-white/15 text-white transition cursor-pointer flex items-center gap-1.5';
+                    } else {
+                        deskBtn.className = 'px-3 py-2 rounded-xl text-blue-100 hover:bg-white/10 transition cursor-pointer flex items-center gap-1.5';
+                    }
+                }
+
+                const mobBtn = document.getElementById(`nav-mob-${t}`);
+                if (mobBtn) {
+                    if (t === tabName) {
+                        mobBtn.className = 'py-2.5 flex flex-col items-center gap-1 text-blue-900 dark:text-blue-400 font-bold relative cursor-pointer';
+                    } else {
+                        mobBtn.className = 'py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 relative cursor-pointer';
+                    }
+                }
+            });
+
+            if (tabName === 'map') renderMapView();
+            if (tabName === 'saved') renderSavedTab();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBadges() {
+            const count = state.favorites.length;
+            const deskBadge = document.getElementById('desk-saved-badge');
+            const mobBadge = document.getElementById('mob-saved-badge');
+            if (deskBadge) deskBadge.textContent = count;
+            if (mobBadge) {
+                mobBadge.textContent = count;
+                mobBadge.classList.toggle('hidden', count === 0);
+            }
+        }
+
+        function buildPlaceBannerDataUrl(place) {
+            const palettes = {
+                'Parques & Natureza': { top: '#065f46', bottom: '#10b981', accent: '#a7f3d0' },
+                'Clubes & Lazer': { top: '#0369a1', bottom: '#0ea5e9', accent: '#bae6fd' },
+                'Esporte & Lazer': { top: '#1d4ed8', bottom: '#3b82f6', accent: '#bfdbfe' },
+                'Museus & Cultura': { top: '#312e81', bottom: '#6366f1', accent: '#c7d2fe' },
+                'Lazer & Compras': { top: '#7c2d12', bottom: '#f97316', accent: '#fed7aa' },
+                'Gastronomia': { top: '#881337', bottom: '#e11d48', accent: '#fecdd3' },
+                'Hospedagem': { top: '#1e3a8a', bottom: '#3b82f6', accent: '#bfdbfe' },
+                'Universidades & Serviços': { top: '#0f766e', bottom: '#14b8a6', accent: '#99f6e4' }
+            };
+            const pal = palettes[place.category] || { top: '#1e293b', bottom: '#475569', accent: '#e2e8f0' };
+            const title = (place.name || 'Local de Marília').replace(/[<>&"]/g, '');
+            const sub = (place.neighborhood || 'Marília - SP').replace(/[<>&"]/g, '');
+            const emoji = (place.emoji || '📍').replace(/[<>&"]/g, '');
+
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450">
+                    <defs>
+                        <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${pal.top}"/>
+                            <stop offset="100%" stop-color="${pal.bottom}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="900" height="450" fill="url(#bgGrad)"/>
+                    <circle cx="740" cy="110" r="120" fill="${pal.accent}" opacity="0.16"/>
+                    <circle cx="160" cy="360" r="150" fill="#ffffff" opacity="0.08"/>
+                    <path d="M0 350 Q240 280 500 345 T900 315 L900 450 L0 450 Z" fill="#0f172a" opacity="0.32"/>
+                    <rect x="44" y="42" width="215" height="36" rx="18" fill="#0f172a" opacity="0.45"/>
+                    <text x="64" y="65" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700">FOTO FICTÍCIA • MARÍLIA</text>
+                    <text x="770" y="135" text-anchor="middle" font-size="84">${emoji}</text>
+                    <text x="48" y="335" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800">${title}</text>
+                    <text x="48" y="372" fill="${pal.accent}" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600">${sub}</text>
+                </svg>
+            `.trim();
+
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
+
+        function getPlaceBannerSrc(place) {
+            return buildPlaceBannerDataUrl(place);
+        }
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = categories.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `
+                    <button
+                        onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+                        class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
+                            active
+                                ? 'bg-blue-900 text-white dark:bg-amber-400 dark:text-slate-950 shadow-sm'
+                                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateQuickFilterButtons() {
+            const qKeys = ['all', 'free', 'sun', 'rain', 'family'];
+            qKeys.forEach(k => {
+                const btn = document.getElementById(`qf-${k}`);
+                if (!btn) return;
+                if (state.quickFilter === k) {
+                    btn.className = 'px-3 py-1.5 rounded-full font-bold bg-blue-900 text-white dark:bg-amber-400 dark:text-slate-950 transition cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-full font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer';
+                }
+            });
+
+            const pKeys = ['all', 'morning', 'afternoon', 'night'];
+            pKeys.forEach(k => {
+                const btn = document.getElementById(`pf-${k}`);
+                if (!btn) return;
+                if (state.periodFilter === k) {
+                    btn.className = 'px-2.5 py-1 rounded-lg font-bold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-950 transition cursor-pointer';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer';
+                }
+            });
+        }
+
+        function setQuickFilter(filterKey) {
+            state.quickFilter = filterKey;
+            updateQuickFilterButtons();
+            renderExplore();
+        }
+
+        function setPeriodFilter(periodKey) {
+            state.periodFilter = periodKey;
+            updateQuickFilterButtons();
+            renderExplore();
+        }
+
+        function selectCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategoryFilters();
+            renderExplore();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            renderExplore();
+        }
+
+        function getFilteredPlaces() {
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+
+            return places.filter(p => {
+                const matchCat = state.selectedCategory === 'Todos' || p.category === state.selectedCategory;
+                const matchText = !q ||
+                    p.name.toLowerCase().includes(q) ||
+                    p.category.toLowerCase().includes(q) ||
+                    p.neighborhood.toLowerCase().includes(q) ||
+                    p.description.toLowerCase().includes(q) ||
+                    p.hours.toLowerCase().includes(q) ||
+                    p.priceLevel.toLowerCase().includes(q);
+
+                let matchQuick = true;
+                if (state.quickFilter === 'free') {
+                    matchQuick = (p.minCost === 0 && p.maxCost === 0) || p.priceLevel.toLowerCase().includes('gratuito');
+                } else if (state.quickFilter === 'sun') {
+                    matchQuick = Array.isArray(p.weatherSuitability) && p.weatherSuitability.includes('sun');
+                } else if (state.quickFilter === 'rain') {
+                    matchQuick = Array.isArray(p.weatherSuitability) && p.weatherSuitability.includes('rain');
+                } else if (state.quickFilter === 'family') {
+                    matchQuick = Array.isArray(p.weatherSuitability) && p.weatherSuitability.includes('family');
+                }
+
+                const matchPeriod = state.periodFilter === 'all' || (Array.isArray(p.periods) && p.periods.includes(state.periodFilter));
+
+                return matchCat && matchText && matchQuick && matchPeriod;
+            });
+        }
+
+        function renderExplore() {
+            const grid = document.getElementById('places-grid');
+            const counter = document.getElementById('results-count');
+            const filtered = getFilteredPlaces();
+
+            if (counter) {
+                counter.textContent = `${filtered.length} ${filtered.length === 1 ? 'local encontrado' : 'locais encontrados'}`;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800">
+                        <p class="text-base font-bold mb-1">Nenhum local encontrado</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Tente outra palavra ou limpe os filtros.</p>
+                        <button onclick="state.selectedCategory='Todos'; state.quickFilter='all'; state.periodFilter='all'; document.getElementById('search-input').value=''; updateQuickFilterButtons(); renderCategoryFilters(); renderExplore();" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold cursor-pointer">
+                            Mostrar todos
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const isFav = state.favorites.includes(p.id);
+                const isVisited = state.visited.includes(p.id);
+                const rating = state.ratings[p.id] || 0;
+                const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.address)}`;
+
+                return `
+                    <article class="group bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div onclick="openPlaceModal('${p.id}')" class="relative h-40 w-full overflow-hidden bg-slate-200 dark:bg-slate-800 cursor-pointer">
+                                <img
+                                    src="${getPlaceBannerSrc(p)}"
+                                    alt="Foto fictícia de ${p.name}"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                >
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent"></div>
+
+                                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-slate-900 shadow-sm">
+                                        ${p.emoji} ${p.category}
+                                    </span>
+                                    ${isVisited ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm">Visitado</span>' : ''}
+                                    ${rating > 0 ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 shadow-sm">★ ${rating}</span>` : ''}
+                                </div>
+
+                                <button
+                                    onclick="event.stopPropagation(); toggleFavorite('${p.id}')"
+                                    title="${isFav ? 'Remover dos salvos' : 'Salvar no roteiro'}"
+                                    class="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-slate-900/90 text-rose-500 shadow hover:scale-105 transition cursor-pointer"
+                                >
+                                    <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500' : ''}"></i>
+                                </button>
+
+                                <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] text-white/95 font-medium">
+                                    <span class="truncate">${p.neighborhood}</span>
+                                    <span class="text-amber-300 font-semibold shrink-0 ml-2">Banner ilustrativo</span>
+                                </div>
+                            </div>
+
+                            <div onclick="openPlaceModal('${p.id}')" class="p-4 pb-2 cursor-pointer">
+                                <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-blue-800 dark:group-hover:text-blue-300 leading-snug mb-1.5">${p.name}</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 mb-2.5">${p.description}</p>
+                                <div class="space-y-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                                    <div class="flex items-start gap-1.5">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                                        <span class="line-clamp-2">${p.hours}</span>
+                                    </div>
+                                    <div class="flex items-start gap-1.5">
+                                        <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5"></i>
+                                        <span class="font-semibold text-slate-700 dark:text-slate-200 line-clamp-2">${p.priceLevel}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-3 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                            <button onclick="openPlaceModal('${p.id}')" class="font-bold text-blue-900 dark:text-blue-300 hover:underline cursor-pointer">
+                                Detalhes
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.name + ' Marilia SP')}" target="_blank" rel="noopener noreferrer" title="Ver fotos reais" class="px-2.5 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/60 font-semibold flex items-center gap-1">
+                                    <i data-lucide="image" class="w-3 h-3"></i>
+                                    <span>Fotos</span>
+                                </a>
+                                <button onclick="focusPlaceInMap('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold cursor-pointer">
+                                    Ver no mapa
+                                </button>
+                                <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold flex items-center gap-1">
+                                    <span>Rota</span>
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function setRating(id, stars) {
+            if (state.ratings[id] === stars) {
+                delete state.ratings[id];
+                showToast('Nota removida');
+            } else {
+                state.ratings[id] = stars;
+                showToast(`Você avaliou com ${stars} ${stars === 1 ? 'estrela' : 'estrelas'}`);
+            }
+            persistState();
+            renderExplore();
+            openPlaceModal(id);
+        }
+
+        function openPlaceModal(id) {
+            const p = places.find(item => item.id === id);
+            if (!p) return;
+
+            const isFav = state.favorites.includes(p.id);
+            const isVisited = state.visited.includes(p.id);
+            const currentRating = state.ratings[p.id] || 0;
+            const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.address)}`;
+            const wazeUrl = `https://waze.com/ul?q=${encodeURIComponent(p.address)}&navigate=yes`;
+            const realPhotosUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.name + ' Marilia SP')}`;
+
+            const starsHtml = [1, 2, 3, 4, 5].map(n => `
+                <button onclick="setRating('${p.id}', ${n})" title="${n} ${n === 1 ? 'estrela' : 'estrelas'}" class="p-1 text-lg leading-none cursor-pointer transition hover:scale-110 ${n <= currentRating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}">
+                    ★
+                </button>
+            `).join('');
+
+            const modal = document.getElementById('place-modal');
+            const content = document.getElementById('place-modal-content');
+
+            content.innerHTML = `
+                <div class="relative h-48 sm:h-56 w-full bg-slate-200 dark:bg-slate-800">
+                    <img
+                        src="${getPlaceBannerSrc(p)}"
+                        alt="Foto fictícia de ${p.name}"
+                        class="w-full h-full object-cover"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent"></div>
+                    <button onclick="closeModal()" class="absolute top-3.5 right-3.5 p-2 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 shadow cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    <div class="absolute bottom-3.5 left-5 right-5 text-white">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">
+                                ${p.emoji} ${p.category}
+                            </span>
+                            <span class="text-xs text-slate-200">${p.neighborhood}</span>
+                        </div>
+                        <h3 class="text-lg sm:text-2xl font-extrabold leading-tight">${p.name}</h3>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-4">
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${p.description}</p>
+
+                    <div class="grid grid-cols-1 gap-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="clock" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="font-bold text-slate-800 dark:text-slate-100">Horário de acesso:</span>
+                                <span class="text-slate-600 dark:text-slate-300"> ${p.hours}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="wallet" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="font-bold text-slate-800 dark:text-slate-100">Preço / Faixa de valor:</span>
+                                <span class="text-slate-600 dark:text-slate-300"> ${p.priceLevel}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="font-bold text-slate-800 dark:text-slate-100">Endereço:</span>
+                                <span class="text-slate-600 dark:text-slate-300"> ${p.address}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 px-4 py-2.5 rounded-2xl border border-slate-200/70 dark:border-slate-700 text-xs">
+                        <span class="font-bold text-slate-700 dark:text-slate-200">Sua nota para este local:</span>
+                        <div class="flex items-center gap-0.5">${starsHtml}</div>
+                    </div>
+
+                    <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-950 dark:text-amber-200">
+                        <strong>Dica do guia:</strong> ${p.tip}
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+                        <a href="${realPhotosUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                            Ver imagens reais
+                        </a>
+                        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            Google Maps
+                        </a>
+                        <a href="${wazeUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white flex items-center gap-1.5">
+                            <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                            Waze
+                        </a>
+                        <a href="${p.infoUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            Mais informações
+                        </a>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <button onclick="toggleVisited('${p.id}'); openPlaceModal('${p.id}');" class="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                            isVisited
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200'
+                        }">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            ${isVisited ? 'Marcado como visitado' : 'Marcar como visitado'}
+                        </button>
+
+                        <button onclick="toggleFavorite('${p.id}'); openPlaceModal('${p.id}');" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
+                            isFav
+                                ? 'bg-rose-600 text-white'
+                                : 'bg-amber-400 hover:bg-amber-300 text-blue-950'
+                        }">
+                            <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-white' : ''}"></i>
+                            ${isFav ? 'Salvo no roteiro' : 'Salvar no roteiro'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('place-modal').classList.add('hidden');
+        }
+
+        function toggleFavorite(id) {
+            const idx = state.favorites.indexOf(id);
+            if (idx >= 0) {
+                state.favorites.splice(idx, 1);
+                showToast('Removido do seu roteiro');
+            } else {
+                state.favorites.push(id);
+                showToast('Adicionado ao seu roteiro');
+            }
+            persistState();
+            updateBadges();
+            renderExplore();
+            if (state.activeTab === 'saved') renderSavedTab();
+        }
+
+        function toggleVisited(id) {
+            const idx = state.visited.indexOf(id);
+            if (idx >= 0) {
+                state.visited.splice(idx, 1);
+                showToast('Marcação de visitado removida');
+            } else {
+                state.visited.push(id);
+                showToast('Marcado como visitado');
+            }
+            persistState();
+            renderExplore();
+            if (state.activeTab === 'saved') renderSavedTab();
+        }
+
+        function clearFavorites() {
+            state.favorites = [];
+            persistState();
+            updateBadges();
+            renderExplore();
+            renderSavedTab();
+            showToast('Lugares salvos limpos');
+        }
+
+        function updateMapTerrain() {
+            const iframe = document.getElementById('google-maps-iframe');
+            const badge = document.getElementById('map-mode-badge');
+            const activePlace = places.find(p => p.id === state.selectedMapPlaceId);
+            const mapTypeParam = state.mapStyle === 'satellite' ? 'k' : 'm';
+
+            if (badge) {
+                badge.textContent = state.mapStyle === 'satellite'
+                    ? 'Google Maps Satélite • Marília - SP'
+                    : 'Google Maps • Marília - SP';
+            }
+
+            if (iframe) {
+                const queryTarget = activePlace
+                    ? `${activePlace.coords[0]},${activePlace.coords[1]}`
+                    : `${state.userLocation.lat},${state.userLocation.lng}`;
+                const nextSrc = `https://maps.google.com/maps?q=${encodeURIComponent(queryTarget)}&z=15&t=${mapTypeParam}&output=embed`;
+                if (iframe.src !== nextSrc) {
+                    iframe.src = nextSrc;
+                }
+            }
+        }
+
+        function setMapStyle(style) {
+            state.mapStyle = style;
+            const rBtn = document.getElementById('btn-map-roadmap');
+            const sBtn = document.getElementById('btn-map-satellite');
+            if (style === 'satellite') {
+                sBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-blue-900 text-white transition cursor-pointer';
+                rBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer';
+            } else {
+                rBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-blue-900 text-white transition cursor-pointer';
+                sBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer';
+            }
+            updateMapTerrain();
+        }
+
+        function centerMapOnMarilia() {
+            state.selectedMapPlaceId = null;
+            const iframe = document.getElementById('google-maps-iframe');
+            const mapTypeParam = state.mapStyle === 'satellite' ? 'k' : 'm';
+            if (iframe) {
+                iframe.src = `https://maps.google.com/maps?q=-22.2158,-49.9462&z=14&t=${mapTypeParam}&output=embed`;
+            }
+            renderMapView();
+            showToast('Mapa centralizado em Marília - SP');
+        }
+
+        function resetUserReferenceToMarilia() {
+            state.userLocation = {
+                lat: -22.2158,
+                lng: -49.9462,
+                label: 'Centro de Marília - SP (referência inicial)',
+                isReal: false
+            };
+            renderMapView();
+            showToast('Referência definida para o Centro de Marília');
+        }
+
+        function calculateDistanceKm(lat1, lng1, lat2, lng2) {
+            const toRad = deg => (deg * Math.PI) / 180;
+            const R = 6371;
+            const dLat = toRad(lat2 - lat1);
+            const dLng = toRad(lng2 - lng1);
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function updateUserLocationBanner(activePlace) {
+            const labelEl = document.getElementById('user-location-label');
+            const distEl = document.getElementById('user-location-distance');
+            if (!labelEl) return;
+
+            labelEl.textContent = state.userLocation.label;
+            if (distEl && activePlace && Array.isArray(activePlace.coords)) {
+                const km = calculateDistanceKm(
+                    state.userLocation.lat,
+                    state.userLocation.lng,
+                    activePlace.coords[0],
+                    activePlace.coords[1]
+                );
+                distEl.textContent = `• ~${km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`} até ${activePlace.name.split(' ')[0]}`;
+            } else if (distEl) {
+                distEl.textContent = '';
+            }
+        }
+
+        function locateUserApproximate() {
+            if (!navigator.geolocation) {
+                showToast('Geolocalização não disponível neste navegador', true);
+                return;
+            }
+            showToast('Buscando sua localização atual...');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = Number(pos.coords.latitude.toFixed(4));
+                    const lng = Number(pos.coords.longitude.toFixed(4));
+                    const distFromMarilia = calculateDistanceKm(lat, lng, -22.2158, -49.9462);
+                    const placeDesc = distFromMarilia <= 18
+                        ? `Você está em Marília / arredores (${lat}, ${lng})`
+                        : `Sua posição atual (${lat}, ${lng}) • ~${Math.round(distFromMarilia)} km de Marília`;
+
+                    state.userLocation = {
+                        lat,
+                        lng,
+                        label: placeDesc,
+                        isReal: true
+                    };
+                    renderMapView();
+                    showToast('Sua localização atual foi marcada no mapa!');
+                },
+                () => showToast('Não foi possível acessar sua localização. Verifique a permissão do navegador.', true),
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        function focusPlaceInMap(id) {
+            state.selectedMapPlaceId = id;
+            switchTab('map');
+            renderMapView();
+        }
+
+        function renderMapView() {
+            const chipsBox = document.getElementById('map-places-chips');
+            const cardBox = document.getElementById('map-selected-card');
+            if (!cardBox) return;
+
+            const searchQ = (document.getElementById('map-search-input')?.value || '').trim().toLowerCase();
+            const catVal = document.getElementById('map-category-select')?.value || 'Todos';
+
+            const visiblePlaces = places.filter(p => {
+                const matchCat = catVal === 'Todos' || p.category === catVal;
+                const matchQ = !searchQ ||
+                    p.name.toLowerCase().includes(searchQ) ||
+                    p.neighborhood.toLowerCase().includes(searchQ) ||
+                    p.address.toLowerCase().includes(searchQ);
+                return matchCat && matchQ;
+            });
+
+            if (chipsBox) {
+                chipsBox.innerHTML = visiblePlaces.slice(0, 14).map(p => {
+                    const isSelected = p.id === state.selectedMapPlaceId;
+                    return `
+                        <button
+                            onclick="selectMapPin('${p.id}')"
+                            class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
+                                isSelected
+                                    ? 'bg-blue-900 text-white border-blue-900 dark:bg-amber-400 dark:text-slate-950 dark:border-amber-400'
+                                    : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                            }"
+                        >
+                            ${p.emoji} ${p.name}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const activePlace = places.find(p => p.id === state.selectedMapPlaceId) || (searchQ || catVal !== 'Todos' ? visiblePlaces[0] : null);
+            updateUserLocationBanner(activePlace || places[0]);
+            updateMapTerrain();
+
+            if (!activePlace) {
+                cardBox.classList.add('hidden');
+                document.getElementById('external-gmaps-link').href = 'https://www.google.com/maps/search/?api=1&query=Marilia+SP';
+                document.getElementById('external-waze-link').href = 'https://waze.com/ul?q=Marilia%20SP&navigate=yes';
+                return;
+            }
+
+            const distKm = calculateDistanceKm(
+                state.userLocation.lat,
+                state.userLocation.lng,
+                activePlace.coords[0],
+                activePlace.coords[1]
+            );
+            const distText = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(1)} km`;
+
+            const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activePlace.name + ' ' + activePlace.address)}`;
+            const wazeUrl = `https://waze.com/ul?q=${encodeURIComponent(activePlace.address)}&navigate=yes`;
+
+            document.getElementById('external-gmaps-link').href = gmapsUrl;
+            document.getElementById('external-waze-link').href = wazeUrl;
+
+            cardBox.classList.remove('hidden');
+            cardBox.innerHTML = `
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                    <div>
+                        <span class="text-[11px] font-bold text-blue-800 dark:text-amber-300">${activePlace.emoji} ${activePlace.category} • ~${distText} da referência</span>
+                        <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${activePlace.name}</h4>
+                    </div>
+                    <button onclick="openPlaceModal('${activePlace.id}')" class="text-xs font-bold text-blue-900 dark:text-blue-300 hover:underline shrink-0 cursor-pointer">
+                        Detalhes
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">${activePlace.address}</p>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 mb-3"><strong>Horário:</strong> ${activePlace.hours} • <strong>Preço:</strong> ${activePlace.priceLevel}</p>
+                <div class="flex gap-2">
+                    <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold text-center">
+                        Google Maps
+                    </a>
+                    <a href="${wazeUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold text-center">
+                        Waze
+                    </a>
+                </div>
+            `;
+        }
+
+        function selectMapPin(id) {
+            state.selectedMapPlaceId = id;
+            renderMapView();
+        }
+
+        function renderItineraries() {
+            const container = document.getElementById('itineraries-list');
+            container.innerHTML = itineraries.map(it => {
+                const itemsHtml = it.placeIds.map(pid => {
+                    const p = places.find(x => x.id === pid);
+                    if (!p) return '';
+                    return `
+                        <li onclick="openPlaceModal('${p.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-xs sm:text-sm">
+                            <span class="font-semibold truncate">${p.emoji} ${p.name}</span>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">${p.neighborhood.split('/')[0]}</span>
+                        </li>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-200">${it.badge}</span>
+                                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${it.duration}</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">${it.title}</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${it.description}</p>
+                            <ul class="space-y-1.5 pt-1">${itemsHtml}</ul>
+                        </div>
+                        <button onclick="importItinerary('${it.id}')" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                            Adicionar lugares ao Meu Roteiro
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function importItinerary(itId) {
+            const it = itineraries.find(x => x.id === itId);
+            if (!it) return;
+            let added = 0;
+            it.placeIds.forEach(pid => {
+                if (!state.favorites.includes(pid)) {
+                    state.favorites.push(pid);
+                    added++;
+                }
+            });
+            persistState();
+            updateBadges();
+            renderExplore();
+            showToast(added > 0 ? `${added} ${added === 1 ? 'lugar adicionado' : 'lugares adicionados'} ao seu roteiro!` : 'Todos os lugares deste roteiro já estavam salvos.');
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('events-list');
+            container.innerHTML = eventsData.map(ev => `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200">
+                            ${ev.period}
+                        </span>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">${ev.title}</h3>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${ev.location}</p>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${ev.info}</p>
+                    </div>
+                    <div>
+                        <a href="${ev.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-900 dark:text-blue-300 hover:underline">
+                            <span>Buscar programação atualizada</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderBudgetSummary() {
+            const rangeEl = document.getElementById('budget-range-text');
+            const detailEl = document.getElementById('budget-detail-text');
+            const visitedBadge = document.getElementById('visited-counter-badge');
+
+            if (visitedBadge) {
+                visitedBadge.textContent = `${state.visited.length} ${state.visited.length === 1 ? 'visitado' : 'visitados'}`;
+            }
+
+            if (!rangeEl || !detailEl) return;
+
+            let minTotal = 0;
+            let maxTotal = 0;
+            state.favorites.forEach(id => {
+                const p = places.find(x => x.id === id);
+                if (p) {
+                    minTotal += Number(p.minCost || 0);
+                    maxTotal += Number(p.maxCost || 0);
+                }
+            });
+
+            rangeEl.textContent = `R$ ${minTotal} a R$ ${maxTotal}`;
+            if (state.favorites.length === 0) {
+                detailEl.textContent = 'Salve locais na aba Explorar para somar uma estimativa aproximada.';
+            } else {
+                detailEl.textContent = `Baseado em ${state.favorites.length} ${state.favorites.length === 1 ? 'local salvo' : 'locais salvos'} (entradas/consumo aproximado; não inclui transporte).`;
+            }
+        }
+
+        function renderSavedTab() {
+            const container = document.getElementById('saved-places-container');
+            const countLabel = document.getElementById('saved-count-label');
+            const notesField = document.getElementById('user-notes');
+
+            if (countLabel) countLabel.textContent = state.favorites.length;
+            if (notesField) notesField.value = state.notes;
+            renderBudgetSummary();
+
+            if (state.favorites.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-slate-200 dark:border-slate-800">
+                        <p class="font-bold text-base mb-1">Seu roteiro está vazio</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Salve lugares na aba Explorar ou importe um roteiro pronto.</p>
+                        <button onclick="switchTab('explore')" class="px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold cursor-pointer">
+                            Explorar lugares
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${state.favorites.map(id => {
+                            const p = places.find(x => x.id === id);
+                            if (!p) return '';
+                            const isVisited = state.visited.includes(p.id);
+                            const rating = state.ratings[p.id] || 0;
+                            return `
+                                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+                                    <div onclick="openPlaceModal('${p.id}')" class="min-w-0 cursor-pointer">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-sm text-slate-900 dark:text-white truncate">${p.emoji} ${p.name}</span>
+                                            ${isVisited ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 shrink-0">Visitado</span>' : ''}
+                                            ${rating > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 shrink-0">★ ${rating}</span>` : ''}
+                                        </div>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${p.hours}</p>
+                                        <p class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 truncate">${p.priceLevel}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button onclick="toggleVisited('${p.id}')" title="Marcar como visitado" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 text-emerald-700 cursor-pointer">
+                                            <i data-lucide="check" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="toggleFavorite('${p.id}')" title="Remover" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 text-rose-600 cursor-pointer">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            renderChecklist();
+            lucide.createIcons();
+        }
+
+        function saveNotes() {
+            state.notes = document.getElementById('user-notes').value;
+            persistState();
+        }
+
+        function renderChecklist() {
+            const list = document.getElementById('checklist-items');
+            if (!list) return;
+
+            if (state.checklist.length === 0) {
+                list.innerHTML = `<li class="text-xs text-slate-400 py-2">Nenhum item na lista ainda.</li>`;
+                return;
+            }
+
+            list.innerHTML = state.checklist.map(item => `
+                <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-sm">
+                    <button onclick="toggleChecklistItem(${item.id})" class="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer">
+                        <i data-lucide="${item.done ? 'check-square' : 'square'}" class="w-4 h-4 ${item.done ? 'text-emerald-600' : 'text-slate-400'} shrink-0"></i>
+                        <span class="truncate ${item.done ? 'line-through text-slate-400' : ''}">${item.text}</span>
+                    </button>
+                    <button onclick="deleteChecklistItem(${item.id})" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </li>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addChecklistItem() {
+            const input = document.getElementById('checklist-input');
+            const text = (input.value || '').trim();
+            if (!text) return;
+            state.checklist.unshift({ id: Date.now(), text, done: false });
+            input.value = '';
+            persistState();
+            renderChecklist();
+            showToast('Item adicionado ao checklist');
+        }
+
+        function toggleChecklistItem(id) {
+            const item = state.checklist.find(x => x.id === id);
+            if (item) {
+                item.done = !item.done;
+                persistState();
+                renderChecklist();
+            }
+        }
+
+        function deleteChecklistItem(id) {
+            state.checklist = state.checklist.filter(x => x.id !== id);
+            persistState();
+            renderChecklist();
+        }
+
+        function copyItineraryText() {
+            const lines = ['Meu Roteiro em Marília - SP:'];
+            if (state.favorites.length === 0) {
+                lines.push('(Nenhum lugar salvo ainda)');
+            } else {
+                state.favorites.forEach((id, i) => {
+                    const p = places.find(x => x.id === id);
+                    if (p) lines.push(`${i + 1}. ${p.name} - ${p.address} (${p.priceLevel})`);
+                });
+            }
+            if (state.notes.trim()) {
+                lines.push('', 'Anotações:', state.notes.trim());
+            }
+
+            const aux = document.createElement('textarea');
+            aux.value = lines.join('\n');
+            document.body.appendChild(aux);
+            aux.select();
+            document.execCommand('copy');
+            document.body.removeChild(aux);
+            showToast('Roteiro copiado para a área de transferência');
+        }
+
+        function buildWeatherSceneDataUrl(mode) {
+            let skyTop = '#0284c7';
+            let skyBottom = '#38bdf8';
+            let extraSvg = `
+                <circle cx="960" cy="130" r="78" fill="#fde047" opacity="0.9"/>
+                <circle cx="960" cy="130" r="115" fill="#fef08a" opacity="0.25"/>
+            `;
+
+            if (mode === 'rain') {
+                skyTop = '#1e293b';
+                skyBottom = '#334155';
+                extraSvg = `
+                    <ellipse cx="890" cy="135" rx="135" ry="48" fill="#64748b" opacity="0.75"/>
+                    <ellipse cx="990" cy="145" rx="115" ry="42" fill="#475569" opacity="0.75"/>
+                    <g stroke="#93c5fd" stroke-width="3" stroke-linecap="round" opacity="0.65">
+                        <line x1="830" y1="190" x2="805" y2="250"/>
+                        <line x1="880" y1="195" x2="855" y2="255"/>
+                        <line x1="930" y1="190" x2="905" y2="250"/>
+                        <line x1="980" y1="195" x2="955" y2="255"/>
+                        <line x1="1030" y1="190" x2="1005" y2="250"/>
+                    </g>
+                `;
+            } else if (mode === 'clouds') {
+                skyTop = '#475569';
+                skyBottom = '#94a3b8';
+                extraSvg = `
+                    <circle cx="950" cy="120" r="65" fill="#fde68a" opacity="0.55"/>
+                    <ellipse cx="870" cy="145" rx="140" ry="48" fill="#e2e8f0" opacity="0.65"/>
+                    <ellipse cx="995" cy="150" rx="125" ry="44" fill="#cbd5e1" opacity="0.65"/>
+                `;
+            } else if (mode === 'night') {
+                skyTop = '#090d16';
+                skyBottom = '#1e1b4b';
+                extraSvg = `
+                    <circle cx="965" cy="120" r="52" fill="#fef9c3" opacity="0.85"/>
+                    <circle cx="985" cy="108" r="46" fill="#0d1326" opacity="0.88"/>
+                    <circle cx="760" cy="95" r="2.5" fill="#ffffff" opacity="0.8"/>
+                    <circle cx="830" cy="70" r="2" fill="#ffffff" opacity="0.7"/>
+                    <circle cx="1080" cy="90" r="2.5" fill="#ffffff" opacity="0.75"/>
+                `;
+            }
+
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+                    <defs>
+                        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${skyTop}"/>
+                            <stop offset="100%" stop-color="${skyBottom}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1200" height="420" fill="url(#skyGrad)"/>
+                    ${extraSvg}
+                    <path d="M0 300 Q260 220 560 290 T1200 265 L1200 420 L0 420 Z" fill="#065f46" opacity="0.75"/>
+                    <path d="M0 335 Q340 275 680 330 T1200 315 L1200 420 L0 420 Z" fill="#064e3b" opacity="0.9"/>
+                </svg>
+            `.trim();
+
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
+
+        function mapWeatherCodeToDisplay(code, isDay) {
+            if (isDay === 0) {
+                if (code >= 51) {
+                    return { label: 'Chuva à noite', mode: 'rain', icon: 'cloud-rain' };
+                }
+                if (code >= 1 && code <= 3) {
+                    return { label: 'Noite parcialmente nublada', mode: 'night', icon: 'cloud-moon' };
+                }
+                return { label: 'Noite limpa', mode: 'night', icon: 'moon' };
+            }
+
+            if (code === 0) return { label: 'Céu limpo e ensolarado', mode: 'sun', icon: 'sun' };
+            if (code === 1 || code === 2) return { label: 'Parcialmente nublado', mode: 'sun', icon: 'cloud-sun' };
+            if (code === 3) return { label: 'Nublado', mode: 'clouds', icon: 'cloud' };
+            if (code === 45 || code === 48) return { label: 'Neblina / Névoa', mode: 'clouds', icon: 'cloud-fog' };
+            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+                return { label: 'Chuva em Marília', mode: 'rain', icon: 'cloud-rain' };
+            }
+            if (code >= 95) return { label: 'Pancadas com trovoadas', mode: 'rain', icon: 'cloud-lightning' };
+            return { label: 'Tempo variável', mode: 'clouds', icon: 'cloud-sun' };
+        }
+
+        function applyWeatherVisuals(mode, iconName, tempText, conditionText, metaText) {
+            const bgImg = document.getElementById('hero-weather-bg-img');
+            const iconEl = document.getElementById('hero-weather-icon');
+            const tempEl = document.getElementById('hero-weather-temp');
+            const descEl = document.getElementById('hero-weather-desc');
+            const metaEl = document.getElementById('hero-weather-meta');
+
+            if (bgImg) {
+                bgImg.src = buildWeatherSceneDataUrl(mode);
+            }
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', iconName);
+            }
+            if (tempEl) tempEl.textContent = tempText;
+            if (descEl) descEl.textContent = conditionText;
+            if (metaEl) metaEl.textContent = metaText;
+            lucide.createIcons();
+        }
+
+        async function loadMariliaLiveWeather() {
+            const url = 'https://api.open-meteo.com/v1/forecast?latitude=-22.2139&longitude=-49.9458&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&timezone=America%2FSao_Paulo';
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Falha ao obter clima');
+                const data = await res.json();
+                const cur = data.current;
+                if (!cur) throw new Error('Dados inválidos');
+
+                const temp = Math.round(cur.temperature_2m);
+                const feels = Math.round(cur.apparent_temperature);
+                const wind = Math.round(cur.wind_speed_10m);
+                const info = mapWeatherCodeToDisplay(cur.weather_code, cur.is_day);
+
+                applyWeatherVisuals(
+                    info.mode,
+                    info.icon,
+                    `${temp}°C`,
+                    `${info.label} agora em Marília.`,
+                    `Sensação ${feels}°C • Vento ${wind} km/h`
+                );
+            } catch (e) {
+                applyWeatherVisuals(
+                    'sun',
+                    'sun',
+                    'Clima SP',
+                    'Dias quentes e ensolarados na maior parte do ano.',
+                    'Leve água, protetor solar e chapéu ou boné.'
+                );
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            renderCategoryFilters();
+            updateQuickFilterButtons();
+            renderExplore();
+            renderItineraries();
+            renderEvents();
+            updateBadges();
+            loadMariliaLiveWeather();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
